@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111522">
+<title>Primebook X — Tahoe Desktop</title>
+<style>
+:root{
+ --fg:#f7f8ff;--muted:rgba(245,247,255,.66);--glass:rgba(25,29,43,.72);
+ --glass2:rgba(255,255,255,.13);--line:rgba(255,255,255,.19);
+ --accent:#83baff;--shadow:0 24px 75px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--fg);background:#111522}
+button,input,textarea{font:inherit}
+button{color:inherit}
+#desktop{position:relative;width:100%;height:100%;overflow:hidden;isolation:isolate;background:
+ radial-gradient(ellipse at 76% 20%,rgba(255,208,158,.96) 0,rgba(255,150,149,.67) 12%,transparent 33%),
+ radial-gradient(ellipse at 21% 82%,rgba(63,133,220,.92) 0,rgba(92,83,185,.72) 26%,transparent 49%),
+ radial-gradient(ellipse at 68% 77%,rgba(33,190,190,.8) 0,transparent 35%),
+ linear-gradient(135deg,#111a39 0%,#342858 48%,#101d39 100%);
+ transition:filter .3s,background .3s}
+#desktop.wallpaper-2{background:radial-gradient(ellipse at 28% 30%,#82d8de 0,transparent 35%),radial-gradient(ellipse at 78% 70%,#8e78e8 0,transparent 40%),linear-gradient(135deg,#102d46,#3d326e 55%,#17253e)}
+#desktop.wallpaper-3{background:radial-gradient(ellipse at 70% 24%,#ffbe8a 0,transparent 31%),radial-gradient(ellipse at 25% 80%,#fc779f 0,transparent 42%),linear-gradient(135deg,#32194e,#172746 58%,#102c39)}
+#desktop.light{--fg:#192034;--muted:rgba(25,32,52,.66);--glass:rgba(245,248,255,.82);--glass2:rgba(255,255,255,.52);--line:rgba(255,255,255,.62);--shadow:0 24px 75px rgba(15,25,55,.22)}
+#desktop:before{content:"";position:absolute;inset:-15%;z-index:-1;background:conic-gradient(from 210deg at 58% 45%,transparent 0 12%,rgba(255,255,255,.15) 16%,transparent 23% 48%,rgba(255,255,255,.1) 54%,transparent 62%);filter:blur(42px);opacity:.65;pointer-events:none}
+#menubar{height:34px;position:absolute;z-index:1000;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:0 15px;background:rgba(12,15,25,.48);backdrop-filter:blur(28px) saturate(1.5);border-bottom:1px solid rgba(255,255,255,.14);font-size:12.5px;color:white;user-select:none}
+#desktop.light #menubar{background:rgba(245,248,255,.75);color:#20283c}
+.menu-left,.menu-right{display:flex;align-items:center;gap:15px;height:100%}
+.menu-brand{font-weight:800;font-size:14px;letter-spacing:-.5px;cursor:pointer}
+.menuitem{height:100%;display:flex;align-items:center;cursor:pointer;opacity:.94}
+.menuitem:hover{opacity:1}
+.menu-right{gap:13px}
+.status-button{border:0;background:transparent;padding:3px;cursor:pointer;font-size:14px}
+#clock{white-space:nowrap;font-variant-numeric:tabular-nums}
+#menudrop{display:none;position:absolute;z-index:1200;top:37px;left:10px;min-width:205px;padding:7px;background:var(--glass);backdrop-filter:blur(32px);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);color:var(--fg)}
+.menu-option{padding:9px 11px;border-radius:7px;font-size:13px;cursor:pointer;display:flex;justify-content:space-between;gap:18px}
+.menu-option:hover{background:rgba(130,180,255,.22)}
+.menu-sep{height:1px;background:var(--line);margin:5px 4px}
+#desktop-icons{position:absolute;z-index:2;top:57px;left:21px;display:grid;grid-template-columns:repeat(2,78px);gap:19px 14px}
+.deskicon{width:78px;text-align:center;font-size:12px;color:white;text-shadow:0 2px 8px #000b;cursor:pointer;user-select:none;padding:4px 2px;border-radius:9px}
+.deskicon:focus,.deskicon:hover{background:rgba(255,255,255,.14);outline:1px solid rgba(255,255,255,.12)}
+.deskicon .ico{width:49px;height:49px;border-radius:14px;margin:0 auto 6px;display:grid;place-items:center;font-size:25px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.36);box-shadow:0 8px 22px #10101d55;backdrop-filter:blur(15px)}
+#widgets{position:absolute;right:24px;top:57px;z-index:2;display:grid;gap:10px;width:210px}
+.widget{padding:13px 15px;border:1px solid rgba(255,255,255,.23);border-radius:17px;background:rgba(25,29,44,.3);backdrop-filter:blur(23px);box-shadow:0 10px 30px #0002;color:white}
+.widget .label{font-size:11px;color:#ffffffb5;text-transform:uppercase;letter-spacing:1px}
+.widget .value{font-size:31px;font-weight:250;letter-spacing:-1.5px;margin-top:3px}
+.widget .sub{font-size:11px;color:#ffffffb8;margin-top:2px}
+#dockwrap{position:absolute;z-index:900;bottom:13px;left:50%;transform:translateX(-50%);max-width:calc(100% - 20px)}
+#dock{display:flex;align-items:end;gap:8px;padding:8px 12px 7px;border:1px solid rgba(255,255,255,.33);border-radius:22px;background:rgba(238,242,255,.2);backdrop-filter:blur(30px) saturate(1.65);box-shadow:0 13px 40px #0006}
+.dockitem{position:relative;border:0;background:transparent;padding:0;cursor:pointer;transition:transform .16s ease;display:flex;flex-direction:column;align-items:center}
+.dockitem:hover{transform:translateY(-9px) scale(1.1)}
+.dockicon{width:47px;height:47px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(206,221,255,.69));color:#25314b;box-shadow:0 5px 12px #0004;border:1px solid #ffffffbd}
+.dockitem small{display:none;position:absolute;bottom:57px;white-space:nowrap;background:#171923eF;color:white;padding:5px 9px;border-radius:7px;font-size:11px}
+.dockitem:hover small{display:block}
+.dock-dot{width:4px;height:4px;background:#fff;border-radius:50%;margin-top:4px;opacity:0}
+.dockitem.running .dock-dot{opacity:.9}
+.dock-separator{width:1px;height:39px;background:#ffffff66;margin:0 2px 5px}
+#window-area{position:absolute;inset:43px 8px 88px;z-index:10;pointer-events:none}
+.app-window{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:min(760px,calc(100vw - 40px));height:min(520px,calc(100% - 10px));min-width:min(310px,calc(100vw - 25px));min-height:230px;resize:both;overflow:hidden;pointer-events:auto;border:1px solid rgba(255,255,255,.28);border-radius:15px;background:var(--glass);backdrop-filter:blur(34px) saturate(1.45);box-shadow:var(--shadow);color:var(--fg);display:flex;flex-direction:column}
+.app-window.maximized{left:5px!important;top:5px!important;transform:none!important;width:calc(100% - 10px)!important;height:calc(100% - 10px)!important;resize:none}
+.winhead{height:43px;min-height:43px;display:flex;align-items:center;padding:0 13px;border-bottom:1px solid var(--line);gap:8px;cursor:grab;user-select:none}
+.traffic{width:12px;height:12px;border-radius:50%;border:0;padding:0;cursor:pointer}
+.red{background:#ff625b}.yellow{background:#ffbd44}.green{background:#28c840}
+.wintitle{margin:auto;font-size:12px;font-weight:650;opacity:.9;pointer-events:none}
+.winbody{padding:21px;height:100%;overflow:auto;color:var(--fg)}
+.winbody h1{font-size:25px;letter-spacing:-.8px;margin:0 0 7px}.winbody h2{font-size:20px;margin:0 0 8px}
+.muted{color:var(--muted)}.small{font-size:12px}
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:16px}
+.card{background:var(--glass2);border:1px solid var(--line);border-radius:13px;padding:14px}
+.card h3{margin:0 0 7px;font-size:13px}.card p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+.action{background:rgba(130,180,255,.2);border:1px solid var(--line);color:var(--fg);border-radius:9px;padding:8px 12px;margin:5px 5px 0 0;cursor:pointer}
+.action:hover{background:rgba(130,180,255,.34)}
+input,textarea{background:rgba(0,0,0,.13);border:1px solid var(--line);border-radius:9px;color:var(--fg);padding:10px;outline:none}
+textarea{width:100%;height:220px;resize:vertical}
+#control,#notification-center,#spotlight,#context-menu{display:none;position:absolute;z-index:1100;border:1px solid var(--line);border-radius:17px;background:var(--glass);backdrop-filter:blur(35px);box-shadow:var(--shadow);color:var(--fg)}
+#control{right:13px;top:42px;width:286px;padding:15px}
+#notification-center{right:13px;top:42px;width:300px;padding:16px}
+#spotlight{top:17%;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 30px));padding:13px}
+#spotlight input{width:100%;font-size:17px;padding:13px 15px;border-radius:12px}
+#search-results{max-height:280px;overflow:auto;margin-top:8px}
+.search-result{padding:10px;border-radius:9px;cursor:pointer;font-size:13px}.search-result:hover{background:var(--glass2)}
+.togglegrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.toggle{padding:13px 11px;border-radius:12px;background:var(--glass2);border:1px solid var(--line);font-size:12px;cursor:pointer}
+.toggle b{display:block;margin-top:4px;font-size:11px;opacity:.7;font-weight:500}
+#context-menu{padding:6px;min-width:170px}
+#toast{position:absolute;z-index:1400;left:50%;bottom:103px;transform:translateX(-50%);padding:9px 14px;border-radius:11px;background:#151827eF;color:white;border:1px solid #ffffff44;font-size:12px;display:none;white-space:nowrap}
+.finder-layout{display:grid;grid-template-columns:145px 1fr;gap:16px;height:100%}
+.finder-side{border-right:1px solid var(--line);padding-right:12px}
+.finder-side div{padding:8px;border-radius:7px;font-size:12px;color:var(--muted)}
+.finder-side div.active{background:var(--glass2);color:var(--fg)}
+.file-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:12px;margin-top:16px}
+.file-tile{text-align:center;padding:13px 5px;border-radius:10px;background:var(--glass2);font-size:12px}
+.file-tile span{display:block;font-size:29px;margin-bottom:7px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:13px}
+.calendar-grid span{padding:9px 2px;text-align:center;border-radius:8px;font-size:12px;background:var(--glass2)}
+.calendar-grid .today{background:var(--accent);color:#13203a;font-weight:800}
+#desktop.help-cursor *{cursor:default}
+@media(max-width:700px){
+ #menubar{padding:0 9px}.menu-left,.menu-right{gap:8px}.menu-hide{display:none}
+ #desktop-icons{left:7px;grid-template-columns:repeat(2,65px);gap:10px 6px}.deskicon{width:65px;font-size:11px}
+ #desktop-icons .ico{width:43px;height:43px}
+ #widgets{right:8px;top:48px;width:145px}.widget{padding:9px}.widget .value{font-size:24px}
+ #dock{gap:5px;padding:7px}.dockicon{width:37px;height:37px;font-size:19px;border-radius:11px}
+ .dock-separator{height:31px}.app-window{height:min(520px,calc(100% - 10px));}
+ .finder-layout{grid-template-columns:100px 1fr}
+}
+
+#pwa-install{display:none;position:absolute;z-index:1300;top:48px;left:50%;transform:translateX(-50%);padding:9px 12px;border:1px solid rgba(255,255,255,.3);border-radius:13px;background:rgba(25,29,43,.88);backdrop-filter:blur(25px);box-shadow:0 10px 30px #0006;color:white;font-size:12px;white-space:nowrap}
+#pwa-install button{margin-left:9px;border:0;border-radius:8px;padding:6px 10px;background:#dceaff;color:#17233b;font-weight:700;cursor:pointer}
+@media(max-width:600px){#pwa-install{top:41px;font-size:11px}}
+
+</style>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/primebook-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Primebook X">
+
+</head>
+<body>
+<div id="desktop">
+  <header id="menubar">
+    <div class="menu-left">
+      <span class="menu-brand" onclick="showMenu('apple',this)">◉</span>
+      <span class="menuitem" onclick="showMenu('app',this)">Primebook X</span>
+      <span class="menuitem menu-hide" onclick="showMenu('file',this)">File</span>
+      <span class="menuitem menu-hide" onclick="showMenu('edit',this)">Edit</span>
+      <span class="menuitem menu-hide" onclick="showMenu('view',this)">View</span>
+      <span class="menuitem menu-hide" onclick="showMenu('window',this)">Window</span>
+      <span class="menuitem menu-hide" onclick="showMenu('help',this)">Help</span>
+    </div>
+    <div class="menu-right">
+      <button class="status-button" title="Search" onclick="toggleSpotlight()">⌕</button>
+      <button class="status-button" title="Control Centre" onclick="toggleControl()">◉</button>
+      <button class="status-button" title="Notifications" onclick="toggleNotifications()">☷</button>
+      <span id="clock">Tue 08 Dec · 4:30 PM</span>
+    </div>
+  </header>
+
+  
+  <div id="pwa-install">Install PRIMEBOOK X <button onclick="installPrimebook()">Install</button></div>
+
+  <div id="menudrop"></div>
+  <div id="desktop-icons">
+    <div class="deskicon" ondblclick="openApp('Finder')" onclick="selectIcon(this)"><div class="ico">📁</div>Finder</div>
+    <div class="deskicon" ondblclick="openApp('Safari')" onclick="selectIcon(this)"><div class="ico">🧭</div>Safari</div>
+    <div class="deskicon" ondblclick="openApp('Calendar')" onclick="selectIcon(this)"><div class="ico">🗓️</div>Calendar</div>
+    <div class="deskicon" ondblclick="openApp('Notes')" onclick="selectIcon(this)"><div class="ico">📝</div>Notes</div>
+    <div class="deskicon" ondblclick="openApp('Settings')" onclick="selectIcon(this)"><div class="ico">⚙️</div>Settings</div>
+    <div class="deskicon" ondblclick="openApp('Activity Monitor')" onclick="selectIcon(this)"><div class="ico">📊</div>Activity Monitor</div>
+  </div>
+
+  <section id="widgets">
+    <div class="widget"><div class="label">Today</div><div class="value" id="widget-time">4:30</div><div class="sub" id="widget-date">Tuesday, December 8</div></div>
+    <div class="widget"><div class="label">Quick note</div><div class="sub" style="font-size:12px;margin-top:7px">Double-click Notes in the dock to jot something down.</div></div>
+  </section>
+
+  <main id="window-area"></main>
+
+  <aside id="control">
+    <b>Control Centre</b><div class="togglegrid">
+      <div class="toggle" onclick="toast('Wi-Fi is managed by PrimeOS. Use the system taskbar.')">◉ Wi-Fi<b>System control</b></div>
+      <div class="toggle" onclick="toast('Bluetooth is managed by PrimeOS.')">ᛒ Bluetooth<b>System control</b></div>
+      <div class="toggle" onclick="toggleFocus(this)">☾ Focus<b>Click to toggle</b></div>
+      <div class="toggle" onclick="toggleAppearance()">◐ Appearance<b>Light / Dark</b></div>
+    </div>
+    <div class="card" style="margin-top:11px"><h3>Display</h3><p>Use PrimeOS settings for real brightness, network and sound controls.</p></div>
+  </aside>
+
+  <aside id="notification-center">
+    <h3 style="margin:0 0 13px">Notification Centre</h3>
+    <div class="card"><h3>Welcome to Primebook X</h3><p>Your Tahoe-inspired desktop is ready. Double-click desktop icons or use the dock to open apps.</p></div>
+    <div class="card" style="margin-top:9px"><h3>System tip</h3><p>This is a browser desktop. Your real PrimeOS apps and settings remain unchanged.</p></div>
+    <button class="action" onclick="toggleNotifications()">Done</button>
+  </aside>
+
+  <section id="spotlight">
+    <input id="search-input" placeholder="Search apps and actions…" autocomplete="off">
+    <div id="search-results"></div>
+  </section>
+
+  <div id="context-menu">
+    <div class="menu-option" onclick="openApp('Launchpad')">Open Launchpad</div>
+    <div class="menu-option" onclick="openApp('Settings')">Desktop settings</div>
+    <div class="menu-option" onclick="toggleSpotlight()">Search</div>
+    <div class="menu-option" onclick="refreshDesktop()">Refresh desktop</div>
+  </div>
+
+  <nav id="dockwrap"><div id="dock">
+    <button class="dockitem" data-app="Launchpad" onclick="openApp('Launchpad')"><span class="dockicon">▦</span><small>Launchpad</small><i class="dock-dot"></i></button>
+    <button class="dockitem" data-app="Finder" onclick="openApp('Finder')"><span class="dockicon">📁</span><small>Finder</small><i class="dock-dot"></i></button>
+    <button class="dockitem" data-app="Safari" onclick="openApp('Safari')"><span class="dockicon">🧭</span><small>Safari</small><i class="dock-dot"></i></button>
+    <button class="dockitem" data-app="Calendar" onclick="openApp('Calendar')"><span class="dockicon">🗓️</span><small>Calendar</small><i class="dock-dot"></i></button>
+    <button class="dockitem" data-app="Notes" onclick="openApp('Notes')"><span class="dockicon">📝</span><small>Notes</small><i class="dock-dot"></i></button>
+    <span class="dock-separator"></span>
+    <button class="dockitem" data-app="Settings" onclick="openApp('Settings')"><span class="dockicon">⚙️</span><small>Settings</small><i class="dock-dot"></i></button>
+    <button class="dockitem" data-app="Activity Monitor" onclick="openApp('Activity Monitor')"><span class="dockicon">📊</span><small>Activity Monitor</small><i class="dock-dot"></i></button>
+    <button class="dockitem" data-app="Music" onclick="openApp('Music')"><span class="dockicon">♫</span><small>Music</small><i class="dock-dot"></i></button>
+  </div></nav>
+  <div id="toast"></div>
+</div>
+
+<script>
+const desktop=document.getElementById('desktop'), area=document.getElementById('window-area');
+let zTop=20, activeWin=null, toastTimer=null;
+const appDefs={
+ 'Launchpad':{icon:'▦',title:'Launchpad'},
+ 'Finder':{icon:'📁',title:'Finder'},
+ 'Safari':{icon:'🧭',title:'Safari'},
+ 'Calendar':{icon:'🗓️',title:'Calendar'},
+ 'Notes':{icon:'📝',title:'Notes'},
+ 'Settings':{icon:'⚙️',title:'System Settings'},
+ 'Activity Monitor':{icon:'📊',title:'Activity Monitor'},
+ 'Music':{icon:'♫',title:'Music'}
+};
+function toast(message){let t=document.getElementById('toast');t.textContent=message;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',2500)}
+function selectIcon(el){document.querySelectorAll('.deskicon').forEach(x=>x.style.outline='');el.style.outline='1px solid #ffffff66'}
+function markRunning(app,on){let b=document.querySelector(`.dockitem[data-app="${app}"]`);if(b)b.classList.toggle('running',on)}
+function makeWindow(app){
+ const w=document.createElement('section');w.className='app-window';w.dataset.app=app;w.style.zIndex=++zTop;
+ w.innerHTML=`<div class="winhead"><button class="traffic red" title="Close"></button><button class="traffic yellow" title="Minimise"></button><button class="traffic green" title="Maximise"></button><span class="wintitle">${appDefs[app]?.title||app}</span></div><div class="winbody"></div>`;
+ area.appendChild(w);const [close,min,max]=w.querySelectorAll('.traffic');
+ close.onclick=()=>{w.remove();markRunning(app,false);if(activeWin===w)activeWin=null};
+ min.onclick=()=>{w.style.display='none';toast(app+' minimised — click its dock icon to restore')};
+ max.onclick=()=>w.classList.toggle('maximized');
+ w.addEventListener('mousedown',()=>{w.style.zIndex=++zTop;activeWin=w});
+ dragWindow(w,w.querySelector('.winhead'));
+ renderApp(app,w.querySelector('.winbody'));
+ markRunning(app,true);activeWin=w;return w;
+}
+function dragWindow(w,bar){
+ let down=false,sx=0,sy=0,ox=0,oy=0;
+ bar.addEventListener('pointerdown',e=>{if(e.target.classList.contains('traffic'))return;if(w.classList.contains('maximized'))return;down=true;bar.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;const r=w.getBoundingClientRect();ox=r.left;oy=r.top;w.style.transform='none';w.style.left=ox+'px';w.style.top=oy+'px';w.style.zIndex=++zTop});
+ bar.addEventListener('pointermove',e=>{if(!down)return;w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,ox+e.clientX-sx))+'px';w.style.top=Math.max(35,Math.min(innerHeight-100,oy+e.clientY-sy))+'px'});
+ bar.addEventListener('pointerup',()=>down=false);bar.addEventListener('pointercancel',()=>down=false);
+}
+function openApp(app){
+ closeOverlays();
+ let w=[...area.querySelectorAll('.app-window')].find(x=>x.dataset.app===app);
+ if(w){w.style.display='flex';w.style.zIndex=++zTop;activeWin=w;return}
+ makeWindow(app);
+}
+function closeOverlays(){['menudrop','control','notification-center','spotlight','context-menu'].forEach(id=>document.getElementById(id).style.display='none')}
+function renderApp(app,el){
+ if(app==='Launchpad'){
+  el.innerHTML=`<h1>Launchpad</h1><p class="muted small">Your apps, all in one place.</p><div class="cardgrid">${Object.keys(appDefs).filter(x=>x!=='Launchpad').map(x=>`<div class="card launch-card" onclick="openApp('${x}')"><div style="font-size:29px;margin-bottom:8px">${appDefs[x].icon}</div><h3>${x}</h3><p>Open ${x}</p></div>`).join('')}</div>`;
+ }else if(app==='Finder'){
+  el.innerHTML=`<div class="finder-layout"><aside class="finder-side"><div class="active">★ Favourites</div><div>▣ Recents</div><div>⌂ Desktop</div><div>↓ Downloads</div><div>☁ Cloud Drive</div></aside><section><h1>My Files</h1><p class="muted small">A Finder-inspired demo window. Your real files remain in the PrimeOS Files app.</p><div class="file-grid"><div class="file-tile"><span>📁</span>Documents</div><div class="file-tile"><span>📁</span>Downloads</div><div class="file-tile"><span>🖼️</span>Pictures</div><div class="file-tile"><span>🎵</span>Music</div><div class="file-tile"><span>🎬</span>Videos</div></div><button class="action" onclick="toast('Open the actual Files app from your PrimeOS taskbar.')">Open real Files app</button></section></div>`;
+ }else if(app==='Safari'){
+  el.innerHTML=`<h1>Safari</h1><p class="muted small">A web shortcut panel. Links open in a new browser tab.</p><div style="display:flex;gap:7px;margin:18px 0"><input id="websearch" style="flex:1" placeholder="Search the web or enter a website"><button class="action" onclick="goSearch()">Go</button></div><div class="cardgrid"><div class="card"><h3>🌐 Google</h3><button class="action" onclick="window.open('https://google.com','_blank')">Open</button></div><div class="card"><h3>▶ YouTube</h3><button class="action" onclick="window.open('https://youtube.com','_blank')">Open</button></div><div class="card"><h3>✳ ChatGPT</h3><button class="action" onclick="window.open('https://chatgpt.com','_blank')">Open</button></div></div>`;
+ }else if(app==='Calendar'){
+  const now=new Date(),first=new Date(now.getFullYear(),now.getMonth(),1),days=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),offset=first.getDay();
+  let cells=['S','M','T','W','T','F','S'].map(x=>`<span class="muted">${x}</span>`).join('');
+  for(let i=0;i<offset;i++)cells+='<span></span>';
+  for(let d=1;d<=days;d++)cells+=`<span class="${d===now.getDate()?'today':''}">${d}</span>`;
+  el.innerHTML=`<h1>${now.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h1><p class="muted small">${now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</p><div class="calendar-grid">${cells}</div>`;
+ }else if(app==='Notes'){
+  el.innerHTML=`<h1>Notes</h1><p class="muted small">Your note is saved in this browser on this device.</p><textarea id="notearea" placeholder="Start typing…"></textarea><div><button class="action" onclick="saveNote()">Save note</button><span id="saved-label" class="muted small"></span></div>`;
+  el.querySelector('#notearea').value=localStorage.getItem('primebook-note')||'';
+ }else if(app==='Settings'){
+  el.innerHTML=`<h1>System Settings</h1><p class="muted small">Personalise this browser desktop. PrimeOS system settings are unchanged.</p><div class="cardgrid"><div class="card"><h3>Appearance</h3><button class="action" onclick="toggleAppearance()">Light / Dark</button></div><div class="card"><h3>Wallpaper</h3><button class="action" onclick="setWallpaper(1)">Tahoe</button><button class="action" onclick="setWallpaper(2)">Ocean</button><button class="action" onclick="setWallpaper(3)">Sunset</button></div><div class="card"><h3>Dock</h3><p>Hover over the dock icons to see app names. Select an icon to open an app window.</p></div><div class="card"><h3>Full screen</h3><button class="action" onclick="toggleFullscreen()">Enter / Exit</button></div><div class="card"><h3>Install PRIMEBOOK X</h3><p>When this site is published over HTTPS, use Chrome's menu and choose Install app or Add to Home screen.</p></div></div>`;
+ }else if(app==='Activity Monitor'){
+  el.innerHTML=`<h1>Activity Monitor</h1><p class="muted small">Browser-only information. This cannot read total Primebook system RAM or CPU load.</p><div class="cardgrid"><div class="card"><h3>Browser memory</h3><div id="mem-value" style="font-size:27px">Checking…</div><p>Available only in some browsers</p></div><div class="card"><h3>Screen</h3><div style="font-size:22px" id="screen-value"></div><p>Current display size</p></div><div class="card"><h3>Platform</h3><div style="font-size:16px" id="platform-value"></div><p>Browser-reported platform</p></div></div>`;
+  let mem=performance.memory;el.querySelector('#mem-value').textContent=mem?Math.round(mem.usedJSHeapSize/1048576)+' MB used':'Not exposed';el.querySelector('#screen-value').textContent=screen.width+' × '+screen.height;el.querySelector('#platform-value').textContent=navigator.platform||'Not reported';
+ }else if(app==='Music'){
+  el.innerHTML=`<h1>Music</h1><p class="muted small">Open your music service in a new tab.</p><div class="card"><div style="font-size:34px">♫</div><h3>Ready to play?</h3><button class="action" onclick="window.open('https://music.youtube.com','_blank')">Open YouTube Music</button></div>`;
+ }
+}
+function goSearch(){let q=document.getElementById('websearch')?.value.trim();if(!q)return;let url=/^https?:\/\//i.test(q)?q:/^[\w.-]+\.[a-z]{2,}/i.test(q)?'https://'+q:'https://www.google.com/search?q='+encodeURIComponent(q);window.open(url,'_blank')}
+function saveNote(){localStorage.setItem('primebook-note',document.getElementById('notearea').value);document.getElementById('saved-label').textContent='Saved on this device ✓';}
+function toggleAppearance(){desktop.classList.toggle('light');toast(desktop.classList.contains('light')?'Light appearance':'Dark appearance')}
+function setWallpaper(n){desktop.classList.remove('wallpaper-2','wallpaper-3');if(n===2)desktop.classList.add('wallpaper-2');if(n===3)desktop.classList.add('wallpaper-3');toast('Wallpaper updated')}
+function toggleFullscreen(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
+function toggleControl(){let e=document.getElementById('control');e.style.display=e.style.display==='block'?'none':'block';document.getElementById('notification-center').style.display='none'}
+function toggleNotifications(){let e=document.getElementById('notification-center');e.style.display=e.style.display==='block'?'none':'block';document.getElementById('control').style.display='none'}
+function toggleSpotlight(){let e=document.getElementById('spotlight');e.style.display=e.style.display==='block'?'none':'block';if(e.style.display==='block'){document.getElementById('search-input').value='';document.getElementById('search-input').focus();renderSearch('')}}
+function toggleFocus(el){el.style.background=el.dataset.on==='1'?'var(--glass2)':'rgba(100,160,255,.38)';el.dataset.on=el.dataset.on==='1'?'0':'1';toast('Focus appearance toggled')}
+function refreshDesktop(){closeOverlays();document.querySelectorAll('.deskicon').forEach(x=>x.style.outline='');toast('Desktop refreshed')}
+function showMenu(type,anchor){
+ let m=document.getElementById('menudrop');let r=anchor.getBoundingClientRect();m.style.left=Math.min(r.left,innerWidth-220)+'px';m.style.display='block';
+ const menus={
+ apple:[['About This Desktop','about'],['System Settings','settings'],['separator'],['Enter Full Screen','fullscreen']],
+ app:[['About Primebook X','about'],['Preferences','settings'],['separator'],['Quit Active Window','close']],
+ file:[['New Finder Window','finder'],['Open Launchpad','launchpad'],['separator'],['Close Window','close']],
+ edit:[['Search Apps','search'],['Save Note','save']],
+ view:[['Toggle Light / Dark','appearance'],['Change Wallpaper','wallpaper'],['Enter Full Screen','fullscreen']],
+ window:[['Minimise Window','minimise'],['Maximise Window','maximise'],['Close Window','close']],
+ help:[['Desktop Help','help'],['About This Desktop','about']]
+ };
+ m.innerHTML=(menus[type]||menus.app).map(item=>item[0]==='separator'?'<div class="menu-sep"></div>':`<div class="menu-option" onclick="menuAction('${item[1]}')">${item[0]}<span>›</span></div>`).join('');
+}
+function menuAction(a){closeOverlays();if(a==='about')openApp('About');else if(a==='settings')openApp('Settings');else if(a==='finder')openApp('Finder');else if(a==='launchpad')openApp('Launchpad');else if(a==='search')toggleSpotlight();else if(a==='fullscreen')toggleFullscreen();else if(a==='appearance')toggleAppearance();else if(a==='wallpaper')openApp('Settings');else if(a==='close'&&activeWin){let app=activeWin.dataset.app;activeWin.remove();markRunning(app,false);activeWin=null}else if(a==='minimise'&&activeWin)activeWin.style.display='none';else if(a==='maximise'&&activeWin)activeWin.classList.toggle('maximized');else if(a==='save'&&document.getElementById('notearea'))saveNote();else if(a==='help')openApp('Help')}
+function renderSearch(q){let apps=Object.keys(appDefs).filter(x=>x.toLowerCase().includes(q.toLowerCase()));document.getElementById('search-results').innerHTML=apps.map(x=>`<div class="search-result" onclick="openApp('${x}')">${appDefs[x].icon} &nbsp; ${x}</div>`).join('')||'<div class="search-result muted">No apps found</div>'}
+document.getElementById('search-input').addEventListener('input',e=>renderSearch(e.target.value));
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.code==='Space'){e.preventDefault();toggleSpotlight()}
+ if(e.key==='Escape')closeOverlays();
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='w'&&activeWin){e.preventDefault();let app=activeWin.dataset.app;activeWin.remove();markRunning(app,false);activeWin=null}
+ if(e.key==='Enter'&&document.activeElement.id==='search-input'){let first=document.querySelector('.search-result');first?.click()}
+});
+desktop.addEventListener('contextmenu',e=>{if(e.target.closest('.app-window')||e.target.closest('#dock'))return;e.preventDefault();let c=document.getElementById('context-menu');c.style.display='block';c.style.left=Math.min(e.clientX,innerWidth-190)+'px';c.style.top=Math.min(e.clientY,innerHeight-170)+'px'});
+document.addEventListener('click',e=>{if(!e.target.closest('#menudrop')&&!e.target.closest('.menuitem')&&!e.target.closest('.menu-brand'))document.getElementById('menudrop').style.display='none';if(!e.target.closest('#context-menu'))document.getElementById('context-menu').style.display='none';if(!e.target.closest('#control')&&!e.target.closest('[title="Control Centre"]'))document.getElementById('control').style.display='none';if(!e.target.closest('#notification-center')&&!e.target.closest('[title="Notifications"]'))document.getElementById('notification-center').style.display='none'});
+function updateClock(){let d=new Date();document.getElementById('clock').textContent=d.toLocaleDateString([],{weekday:'short',month:'short',day:'2-digit'})+' · '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});document.getElementById('widget-time').textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});document.getElementById('widget-date').textContent=d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})}
+updateClock();setInterval(updateClock,1000);
+
+// PWA support: installable only when served securely (HTTPS or localhost).
+let primebookInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  primebookInstallPrompt = event;
+  const banner = document.getElementById('pwa-install');
+  if (banner) banner.style.display = 'block';
+});
+async function installPrimebook() {
+  if (!primebookInstallPrompt) {
+    toast('Open Chrome menu and choose Install app / Add to Home screen.');
+    return;
+  }
+  primebookInstallPrompt.prompt();
+  await primebookInstallPrompt.userChoice;
+  primebookInstallPrompt = null;
+  const banner = document.getElementById('pwa-install');
+  if (banner) banner.style.display = 'none';
+}
+window.addEventListener('appinstalled', () => {
+  const banner = document.getElementById('pwa-install');
+  if (banner) banner.style.display = 'none';
+  toast('PRIMEBOOK X installed. Launch it from your app list.');
+});
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {
+      toast('Offline support could not be enabled in this browser.');
+    });
+  });
+}
+
+</script>
+</body>
+</html>

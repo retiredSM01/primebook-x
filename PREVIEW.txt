@@ -1,0 +1,1 @@
+For a quick preview, open index.html in Chrome. PWA install mode only works after hosting the files over HTTPS.
